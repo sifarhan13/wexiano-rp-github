@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MDT WEXIANO - Smooth Neon Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #00e5ff;
+            --accent-glow: rgba(0, 229, 255, 0.4);
+            --danger: #ff2d55;
+            --bg: #020617;
+            --card-bg: rgba(15, 23, 42, 0.7);
+            --border: rgba(255, 255, 255, 0.1);
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * { box-sizing: border-box; transition: var(--transition); }
+        
+        body { 
+            margin: 0; 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: var(--bg); 
+            color: #f8fafc; 
+            height: 100vh; 
+            overflow: hidden; 
+        }
+
+        /* --- LOGIN OVERLAY --- */
+        #loginOverlay { 
+            position: fixed; 
+            inset: 0; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            background: var(--bg); 
+            z-index: 9999; 
+        }
+        .login-box { 
+            background: var(--card-bg); 
+            padding: 40px; 
+            border-radius: 24px; 
+            border: 1px solid var(--accent); 
+            text-align: center; 
+            width: 380px; 
+            box-shadow: 0 0 30px var(--accent-glow); 
+            backdrop-filter: blur(15px); 
+        }
+
+        /* --- MAIN LAYOUT --- */
+        #mainApp { display: none; height: 100vh; width: 100vw; }
+        .wrapper { display: flex; height: 100%; padding: 20px; gap: 20px; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { 
+            width: 280px; 
+            background: var(--card-bg); 
+            border-radius: 24px; 
+            border: 1px solid var(--border); 
+            backdrop-filter: blur(20px); 
+            padding: 30px 18px; 
+            display: flex; 
+            flex-direction: column; 
+            z-index: 20;
+            box-shadow: 10px 0 30px rgba(0,0,0,0.3);
+        }
+
+        .nav-link { 
+            width: 100%; 
+            padding: 15px 22px; 
+            border: 1px solid transparent; 
+            background: rgba(255,255,255,0.03); 
+            color: #94a3b8; 
+            cursor: pointer; 
+            border-radius: 16px; 
+            text-align: left; 
+            font-weight: 600; 
+            margin-bottom: 12px;
+        }
+
+        .nav-link:hover { 
+            color: var(--accent); 
+            background: rgba(0, 229, 255, 0.08);
+            transform: translateX(8px);
+            border-color: rgba(0, 229, 255, 0.3);
+        }
+
+        .nav-link.active { 
+            background: rgba(0, 229, 255, 0.15); 
+            color: var(--accent); 
+            border: 1px solid var(--accent); 
+            box-shadow: 0 0 20px var(--accent-glow);
+            font-weight: 800;
+        }
+
+        /* --- CONTENT AREA --- */
+        .content { 
+            flex: 1; 
+            background: var(--card-bg); 
+            border-radius: 24px; 
+            border: 1px solid var(--border); 
+            backdrop-filter: blur(20px); 
+            padding: 40px; 
+            overflow-y: auto; 
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.2);
+        }
+
+        .page { display: none; animation: pageIn 0.5s ease forwards; }
+        .page.active { display: block; }
+
+        @keyframes pageIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- COMPONENTS --- */
+        .card { background: rgba(0,0,0,0.3); border-radius: 20px; padding: 25px; border: 1px solid var(--border); margin-bottom: 20px; }
+        
+        input, textarea { 
+            width: 100%; padding: 15px; background: rgba(0,0,0,0.5); 
+            border: 1px solid var(--border); border-radius: 12px; 
+            color: #fff; margin-top: 8px; font-family: inherit;
+        }
+        input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+
+        .btn { 
+            padding: 16px 24px; border-radius: 14px; font-weight: 800; 
+            cursor: pointer; border: 1px solid transparent; 
+            text-transform: uppercase; letter-spacing: 1.5px; font-size: 11px; 
+        }
+        
+        .btn-neon-blue { 
+            background: rgba(0, 229, 255, 0.1); color: var(--accent); border-color: var(--accent);
+        }
+        .btn-neon-blue:hover { 
+            background: var(--accent); color: #020617; box-shadow: 0 0 20px var(--accent); 
+        }
+
+        .btn-neon-red { background: rgba(255, 45, 85, 0.1); color: #ff2d55; border-color: #ff2d55; }
+        .btn-neon-red:hover { background: #ff2d55; color: white; box-shadow: 0 0 20px #ff2d55; }
+
+        /* --- ACCORDION --- */
+        .acc-item { margin-bottom: 10px; border-radius: 16px; background: rgba(255,255,255,0.02); border: 1px solid var(--border); overflow: hidden; }
+        .acc-head { padding: 18px 25px; cursor: pointer; display: flex; justify-content: space-between; font-weight: 700; }
+        .acc-body { max-height: 0; opacity: 0; overflow: hidden; background: rgba(0,0,0,0.2); transition: var(--transition); }
+        .acc-item.open .acc-body { max-height: 1000px; opacity: 1; padding: 15px; border-top: 1px solid var(--border); }
+
+        .law-item { 
+            padding: 12px 18px; margin-bottom: 6px; border-radius: 10px; 
+            cursor: pointer; display: flex; justify-content: space-between; 
+            font-size: 13px; border: 1px solid transparent; 
+        }
+        .law-item:hover { background: rgba(255,255,255,0.05); }
+        .law-item.selected { border-color: var(--accent); background: rgba(0, 229, 255, 0.1); }
+    </style>
+</head>
+<body>
+
+<div id="loginOverlay">
+    <div class="login-box">
+        <h2 style="margin:0; letter-spacing:4px; color:var(--accent)">WEXIANO MDT</h2>
+        <p style="color:#64748b; font-size:11px; margin-bottom:30px; letter-spacing:1px;">SECURE ACCESS PROTOCOL</p>
+        <input type="text" id="offName" placeholder="NAMA PETUGAS">
+        <input type="text" id="offRank" placeholder="PANGKAT">
+        <input type="text" id="offDiv" placeholder="DIVISI">
+        <input type="password" id="passCode" placeholder="PASSCODE">
+        <button class="btn btn-neon-blue" onclick="doLogin()" style="width:100%; margin-top: 20px;">INITIALIZE LOGIN</button>
+    </div>
+</div>
+
+<div id="mainApp">
+    <div class="wrapper">
+        <aside class="sidebar">
+            <div style="font-weight: 800; color: var(--accent); font-size: 18px; margin-bottom: 40px; padding: 0 10px; letter-spacing: 1px;">
+                🛡️ POLICE<br><span style="color:white">WEXIANO</span>
+            </div>
+            <nav style="flex: 1;">
+                <button class="nav-link active" onclick="nav('dash', this)">DASHBOARD</button>
+                <button class="nav-link" onclick="nav('calc', this)">BUAT LAPORAN</button>
+                <button class="nav-link" onclick="nav('logs', this)">ARSIP MDT</button>
+                <button class="nav-link" onclick="nav('set', this)">PENGATURAN</button>
+            </nav>
+            <div id="userBadge" style="padding:15px; font-size:11px; border: 1px solid var(--accent); border-radius:15px; margin-bottom:15px; color:var(--accent); text-align: center; background: rgba(0,229,255,0.05);">
+                UNIT: -
+            </div>
+            <button class="btn btn-neon-red" style="width:100%; border-radius: 12px;" onclick="doLogout()">OFF DUTY</button>
+        </aside>
+
+        <main class="content">
+            <div id="dash" class="page active">
+                <h2 style="margin-top:0">Selamat Bertugas.</h2>
+                <div class="card" style="border-left: 5px solid var(--accent); background: linear-gradient(90deg, rgba(0,229,255,0.05), transparent);">
+                    <p style="margin: 5px 0;">Petugas: <b id="displayOff" style="color:var(--accent)">-</b></p>
+                    <p style="margin: 5px 0; font-size: 14px; color: #94a3b8;"><span id="displayRank">-</span> | <span id="displayDiv">-</span></p>
+                </div>
+                <div class="card">
+                    <h4 style="margin-top:0; color:var(--accent)">SOP PENANGKAPAN</h4>
+                    <ul style="font-size: 13px; color: #94a3b8; line-height: 1.6;">
+                        <li>Bacakan hak Miranda Rights sebelum interogasi.</li>
+                        <li>Pastikan barang bukti sudah difoto/didokumentasikan.</li>
+                        <li>Input semua pasal yang dilanggar dengan teliti.</li>
+                        <li>Gunakan Webhook Discord untuk sinkronisasi database pusat.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="calc" class="page">
+                <h3 style="margin-top:0">Laporan Penangkapan</h3>
+                <div class="card">
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+                        <div><small style="color:var(--accent); font-weight:800">LOKASI</small><input id="fLokasi" placeholder="Contoh: Central PD"></div>
+                        <div><small style="color:var(--accent); font-weight:800">KEJAHATAN</small><input id="fKejahatan" placeholder="Jenis Kejahatan"></div>
+                        <div><small style="color:var(--accent); font-weight:800">NAMA LENGKAP</small><input id="fNama" placeholder="Nama Suspect"></div>
+                        <div><small style="color:var(--accent); font-weight:800">PID / ID</small><input id="fPid" placeholder="ID Pemain"></div>
+                    </div>
+                    <textarea id="fKronologi" placeholder="Kronologi Singkat Kejadian..." rows="3" style="margin-top:15px;"></textarea>
+                </div>
+
+                <div class="card" style="display:flex; justify-content: space-around; align-items: center; background: rgba(0,229,255,0.05);">
+                    <div style="text-align:center">
+                        <small>TOTAL DENDA</small>
+                        <div id="vFine" style="font-size:28px; font-weight:800; color:var(--accent)">$0</div>
+                    </div>
+                    <div style="width:1px; height:40px; background:var(--border)"></div>
+                    <div style="text-align:center">
+                        <small>MASA TAHANAN</small>
+                        <div id="vTime" style="font-size:28px; font-weight:800; color:#fbbf24">0 <small>Bulan</small></div>
+                    </div>
+                </div>
+
+                <button class="btn btn-neon-blue" style="width:100%; padding:20px; font-size:13px;" onclick="submitReport()">PROSES & KIRIM LAPORAN</button>
+                
+                <h4 style="margin: 25px 0 10px 0; color: var(--accent)">DAFTAR PASAL (KLIK UNTUK MEMILIH)</h4>
+                <div id="lawAcc"></div>
+            </div>
+
+            <div id="logs" class="page">
+                <h2>Arsip Laporan</h2>
+                <div id="logTable" class="card">Belum ada riwayat laporan hari ini.</div>
+            </div>
+
+            <div id="set" class="page">
+                <h2>Pengaturan Sistem</h2>
+                <div class="card">
+                    <small style="color:var(--accent)">WEBHOOK DISCORD</small>
+                    <input id="webUrl" placeholder="https://discord.com/api/webhooks/...">
+                    <p style="font-size: 11px; color: #64748b; margin-top: 10px;">URL ini digunakan untuk mengirim data laporan langsung ke channel Discord fraksi.</p>
+                    <button class="btn btn-neon-blue" onclick="saveSet()" style="margin-top:15px; width:100%">SIMPAN KONFIGURASI</button>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
